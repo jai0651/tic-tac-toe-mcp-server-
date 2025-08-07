@@ -1,8 +1,8 @@
 {
     "mcpServers": {
-      "airbnb": {
-        "command": "uv",
-        "args": ["run", "main.py"]
+      "tic-tac-toe": {
+        "command": "python",
+        "args": ["main.py"]
       }
     }
 }
