@@ -1,22 +1,22 @@
 {
   "board": [
     [
-      "X",
-      "X",
-      "X"
+      " ",
+      " ",
+      " "
     ],
     [
       " ",
-      "O",
-      "X"
+      " ",
+      " "
     ],
     [
       " ",
-      "O",
-      "O"
+      " ",
+      " "
     ]
   ],
   "current_player": "X",
-  "game_over": true,
-  "winner": "X"
+  "game_over": false,
+  "winner": null
 }
