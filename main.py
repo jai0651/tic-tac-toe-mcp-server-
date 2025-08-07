@@ -13,7 +13,9 @@ class TicTacToe:
         self.current_player = 'X'
         self.game_over = False
         self.winner = None
-        self.state_file = "game_state.json"
+        # Use absolute path to ensure consistent state file location
+        import os
+        self.state_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "game_state.json")
         self.load_state()
         
     def save_state(self):

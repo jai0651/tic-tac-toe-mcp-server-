@@ -8,9 +8,33 @@ a command line conversation with the user.
 
 import asyncio
 import os
+import logging
 from dotenv import load_dotenv
 from langchain_anthropic import ChatAnthropic
 from mcp_use import MCPAgent, MCPClient
+
+# Configure logging to write to file instead of terminal
+import os
+log_dir = "logs"
+if not os.path.exists(log_dir):
+    os.makedirs(log_dir)
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.FileHandler(os.path.join(log_dir, 'game.log'))
+        # Removed console handler to keep terminal clean
+    ]
+)
+
+# Set all loggers to INFO for file logging
+logging.getLogger("mcp_use").setLevel(logging.INFO)
+logging.getLogger("langchain").setLevel(logging.INFO)
+logging.getLogger("anthropic").setLevel(logging.INFO)
+logging.getLogger("httpx").setLevel(logging.INFO)
+logging.getLogger("urllib3").setLevel(logging.INFO)
+logging.getLogger("asyncio").setLevel(logging.INFO)
 
 async def play_tic_tac_toe():
     """Play Tic-Tac-Toe against the LLM."""
@@ -77,9 +101,9 @@ Remember: You are 'O' and the human is 'X'. Make strategic moves to win!"""
         # Start the game
         print("🤖 AI is starting a new game...")
         
-        # Initialize the game
-        async for chunk in agent.stream("Start a new Tic-Tac-Toe game and show me the board."):
-            print(chunk, end="", flush=True)
+        # Initialize the game without streaming verbose output
+        result = await agent.run("Start a new Tic-Tac-Toe game and show me the board.")
+        print(result)
         
         print("\n" + "=" * 40)
         print("🎯 Your turn! Enter your move as 'row col' (e.g., '1 1' for center)")
@@ -96,9 +120,9 @@ Remember: You are 'O' and the human is 'X'. Make strategic moves to win!"""
                     print("👋 Thanks for playing!")
                     break
                 elif user_input == 'board':
-                    # Show current board
-                    async for chunk in agent.stream("Show me the current board state."):
-                        print(chunk, end="", flush=True)
+                    # Show current board without streaming verbose output
+                    result = await agent.run("Show me the current board state.")
+                    print(result)
                     continue
                 
                 # Parse user move
@@ -117,7 +141,13 @@ Remember: You are 'O' and the human is 'X'. Make strategic moves to win!"""
                 # Make the human's move directly through the MCP server
                 session = client.get_session("tic-tac-toe")
                 result = await session.connector.call_tool("play_move", {"row": row, "col": col})
-                print(result.content[0].text)
+                move_result = result.content[0].text
+                print(move_result)
+                
+                # Check if the move was invalid
+                if move_result.startswith("Error:"):
+                    print("❌ Invalid move! Please try again.")
+                    continue
                 
                 # Check if game is over after human's move
                 board_result = await session.connector.call_tool("show_board", {})
@@ -130,8 +160,8 @@ Remember: You are 'O' and the human is 'X'. Make strategic moves to win!"""
                     play_again = input("Would you like to play again? (y/n): ").strip().lower()
                     if play_again in ['y', 'yes']:
                         print("\n🤖 Starting a new game...")
-                        async for chunk in agent.stream("Start a new Tic-Tac-Toe game and show me the board."):
-                            print(chunk, end="", flush=True)
+                        result = await agent.run("Start a new Tic-Tac-Toe game and show me the board.")
+                        print(result)
                         print("\n" + "=" * 40)
                         print("🎯 Your turn! Enter your move as 'row col' (e.g., '1 1' for center)")
                         print("Type 'quit' to exit, 'board' to see current state")
@@ -143,8 +173,8 @@ Remember: You are 'O' and the human is 'X'. Make strategic moves to win!"""
                 
                 # AI's turn - ask AI to make its move (O)
                 print("\n🤖 AI is thinking...")
-                async for chunk in agent.stream("Now it's my turn as O. Analyze the board and make the best strategic move for me."):
-                    print(chunk, end="", flush=True)
+                result = await agent.run("Now it's my turn as O. Analyze the board and make the best strategic move for me.")
+                print(result)
                 
                 # Check if game is over after AI's move
                 board_result = await session.connector.call_tool("show_board", {})
@@ -157,8 +187,8 @@ Remember: You are 'O' and the human is 'X'. Make strategic moves to win!"""
                     play_again = input("Would you like to play again? (y/n): ").strip().lower()
                     if play_again in ['y', 'yes']:
                         print("\n🤖 Starting a new game...")
-                        async for chunk in agent.stream("Start a new Tic-Tac-Toe game and show me the board."):
-                            print(chunk, end="", flush=True)
+                        result = await agent.run("Start a new Tic-Tac-Toe game and show me the board.")
+                        print(result)
                         print("\n" + "=" * 40)
                         print("🎯 Your turn! Enter your move as 'row col' (e.g., '1 1' for center)")
                         print("Type 'quit' to exit, 'board' to see current state")
