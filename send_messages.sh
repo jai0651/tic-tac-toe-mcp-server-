@@ -34,8 +34,7 @@ echo "- The AI will respond to your moves"
 echo ""
 
 # Run the chat script
-cd python
-python chat.py
+python python/chat.py
 
 echo ""
 echo "🎉 Game session completed!" 

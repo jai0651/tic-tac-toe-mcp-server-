@@ -14,7 +14,6 @@ from langchain_anthropic import ChatAnthropic
 from mcp_use import MCPAgent, MCPClient
 
 # Configure logging to write to file instead of terminal
-import os
 log_dir = "logs"
 if not os.path.exists(log_dir):
     os.makedirs(log_dir)
@@ -23,18 +22,20 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler(os.path.join(log_dir, 'game.log'))
-        # Removed console handler to keep terminal clean
+        logging.FileHandler(os.path.join(log_dir, 'game.log')),
+        logging.StreamHandler()  # Add console handler back
     ]
 )
 
-# Set all loggers to INFO for file logging
-logging.getLogger("mcp_use").setLevel(logging.INFO)
-logging.getLogger("langchain").setLevel(logging.INFO)
-logging.getLogger("anthropic").setLevel(logging.INFO)
-logging.getLogger("httpx").setLevel(logging.INFO)
-logging.getLogger("urllib3").setLevel(logging.INFO)
-logging.getLogger("asyncio").setLevel(logging.INFO)
+# Set all external library loggers to WARNING or higher to suppress their console output
+logging.getLogger("mcp_use").setLevel(logging.WARNING)
+logging.getLogger("langchain").setLevel(logging.WARNING)
+logging.getLogger("anthropic").setLevel(logging.WARNING)
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("urllib3").setLevel(logging.WARNING)
+logging.getLogger("asyncio").setLevel(logging.WARNING)
+logging.getLogger("fastmcp").setLevel(logging.WARNING)  # Add this line
+logging.getLogger("mcp").setLevel(logging.WARNING)      # Add this line
 
 async def play_tic_tac_toe():
     """Play Tic-Tac-Toe against the LLM."""
@@ -55,7 +56,7 @@ async def play_tic_tac_toe():
         "mcpServers": {
             "tic-tac-toe": {
                 "command": "python",
-                "args": ["../main.py"]
+                "args": ["main.py"]
             }
         }
     }

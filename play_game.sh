@@ -86,8 +86,7 @@ echo "🎮 Now starting interactive game session..."
 echo ""
 
 # Run the interactive game
-cd python
-python chat.py
+python python/chat.py
 
 echo ""
 echo "🎉 Full game session completed!"
